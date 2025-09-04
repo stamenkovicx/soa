@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # Servis za korisničke naloge (Stakeholders)
+  stakeholders-service:
+    build: ./services/stakeholders-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - stakeholders-db
+    environment:
+      - DATABASE_URL=postgresql://user:password@stakeholders-db:5432/stakeholders_db
+
+  # Baza podataka za Stakeholders servis
+  stakeholders-db:
+    image: postgres:13-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: stakeholders_db
+    volumes:
+      - stakeholders_db_data:/var/lib/postgresql/data
+
+  # Servis za blogove
+  blog-service:
+    build: ./services/blog-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - blog-db
+    environment:
+      - MONGO_URL=mongodb://user:password@blog-db:27017/blog_db
+
+  # NoSQL baza podataka za Blog servis
+  blog-db:
+    image: mongo:latest
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: user
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - blog_db_data:/data/db
+
+volumes:
+  stakeholders_db_data:
+  blog_db_data:
